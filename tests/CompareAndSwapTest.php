@@ -158,4 +158,27 @@ class CompareAndSwapTest extends TestCase
         $this->assertFalse($engine->deleteIfEquals('cas-key', ['a' => 1]));
         $this->assertTrue($engine->deleteIfEquals('cas-key', ['a' => 1, 'b' => 2]));
     }
+
+    /**
+     * "Exactly the value": values PHP's loose `==` treats as equal ('10' == '1e1', 'token' == true)
+     * are different values and must not match.
+     */
+    #[DataProvider('engineProvider')]
+    public function testIfEqualsComparesTheValueStrictly(string $engineName): void
+    {
+        $engine = $this->engineOrSkip($engineName);
+
+        $this->assertTrue($engine->setIfAbsent('cas-key', '10', 30));
+        $this->assertFalse($engine->expireIfEquals('cas-key', '1e1', 30));
+        $this->assertFalse($engine->deleteIfEquals('cas-key', '1e1'));
+        $this->assertEquals('10', $engine->get('cas-key'));
+
+        $engine->delete('cas-key');
+        $this->assertTrue($engine->setIfAbsent('cas-key', 'token-a', 30));
+        $this->assertFalse($engine->deleteIfEquals('cas-key', true));
+        $this->assertEquals('token-a', $engine->get('cas-key'));
+
+        $this->assertTrue($engine->deleteIfEquals('cas-key', 'token-a'));
+        $this->assertNull($engine->get('cas-key'));
+    }
 }
