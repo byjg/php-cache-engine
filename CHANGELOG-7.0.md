@@ -1,8 +1,5 @@
 # Changelog - Version 7.0
 
-> **Status: in development.** This document tracks changes landing on the `7.0` branch.
-> Nothing here is released yet, and the contents may still change.
-
 ## Overview
 
 Version 7.0 adds `CompareAndSwapInterface`, the conditional-write primitive needed to build correct
@@ -180,6 +177,13 @@ class.
 `MemcachedEngine::__construct()` took `$logger` untyped and replaced anything that was not a
 `LoggerInterface` with a `NullLogger`, so a mistake there silently turned logging off. The argument
 is now typed `?LoggerInterface`, as in every other engine (see Breaking Changes).
+
+### Memcached: `deleteIfEquals()` / `expireIfEquals()` compared loosely
+
+The guard compared the stored value with `!=`, so values PHP considers loosely equal matched: a
+key holding `'10'` was deleted by `deleteIfEquals($key, '1e1')`, and one holding `'token-a'` by
+`deleteIfEquals($key, true)`. It now compares with `!==`, so only exactly the stored value
+matches, as the interface says.
 
 ## Testing
 

@@ -389,7 +389,7 @@ class MemcachedEngine extends BaseCacheEngine implements AtomicOperationInterfac
         $fixKey = $this->fixKey($key);
         $data = $this->memCached->get($fixKey, null, Memcached::GET_EXTENDED);
 
-        if ($data === false || $data['value'] != $value) {
+        if ($data === false || $data['value'] !== $value) {
             return false;
         }
 

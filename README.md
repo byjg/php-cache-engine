@@ -54,7 +54,7 @@ if ($cache->setIfAbsent('lock:report', $token, 60)) {    // exactly one caller g
 - **Multiple storage backends** - Choose from memory, file system, Redis, Memcached and more
 - **Atomic operations** - Support for increment, decrement and add operations in compatible engines
 - **Compare and swap** - Conditional writes for correct distributed locking on Redis and Memcached
-- **Garbage collection** - Automatic cleanup of expired items 
+- **Garbage collection** - Remove expired items on demand in the file system and array engines
 - **PSR-11 container support** - Retrieve cache keys via dependency container
 - **Logging capabilities** - PSR-3 compatible logging of cache operations
 
